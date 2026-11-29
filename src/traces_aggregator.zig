@@ -1,6 +1,8 @@
 /// Aggregates the traces for the folded flamegraph representation
 const std = @import("std");
 
+const styled = @import("./misc/ansi_term_text.zig").styled;
+
 const Allocator = std.mem.Allocator;
 const Self = @This();
 const Writer = std.Io.Writer;
@@ -26,7 +28,7 @@ const Trace = struct {
 
         pub fn format(self: @This(), writer: *Writer) Writer.Error!void {
             switch (self) {
-                .python => |python_ctx| try writer.print(", holds gil {}", .{python_ctx.holds_gil}),
+                .python => |python_ctx| try writer.print("gil = {}", .{python_ctx.holds_gil}),
                 .empty => {},
             }
         }
@@ -141,17 +143,20 @@ pub fn dumpAsCollapsed(self: Self, writer: *Writer) !void {
     }
 }
 
-pub fn dumpToLogInfo(self: Self) !void {
+pub fn dumpColorfully(self: Self, writer: *Writer) !void {
     var iter = self.traces.iterator();
 
     while (iter.next()) |item| {
         const key = item.key_ptr.*;
 
-        std.log.info("Thread {}{f}", .{ key.thread, key.context });
+        try writer.print("Thread {f} ({f})\n", .{ styled(key.thread, &.{ .green, .bold }), key.context });
 
-        for (key.frames.items, 1..) |frame, i| {
-            const epilog = if (i == key.frames.items.len) "\n" else "";
-            std.log.info("function {s} located at:\n{s}:{}{s}", .{ frame.name, frame.filename, frame.line, epilog });
+        for (key.frames.items) |frame| {
+            try writer.print("    {f} ({f}:{f})\n", .{
+                styled(frame.name, &.{.green}),
+                styled(frame.filename, &.{.cyan}),
+                styled(frame.line, &.{.dim}),
+            });
         }
     }
 }
