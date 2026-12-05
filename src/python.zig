@@ -53,6 +53,15 @@ pub fn init(allocator: Allocator, process_memory: *ProcessMemory, symbol_lookup:
     };
 }
 
+pub fn getPrintableVersion(self: *Self) ![]u8 {
+    const slice = try self.allocator.print("{}.{}.{}", .{
+        self.version >> 24,
+        self.version >> 16 & 0xf,
+        self.version >> 8 & 0xf, // TODO: handle pre-releases etc
+    });
+    return slice;
+}
+
 pub fn run(self: *Self) !void {
     try dispatch(.{ .version = self.version, .self = self }, struct {
         fn f(interpreter: anytype, ctx: anytype) anyerror!void {

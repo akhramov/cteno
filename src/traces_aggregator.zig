@@ -139,7 +139,7 @@ pub fn dumpAsCollapsed(self: Self, writer: *Writer) !void {
             try writer.print(";{s} ({s}:{})", .{ frame.name, frame.filename, frame.line });
         }
 
-        try writer.print(" {d}\n", .{val});
+        try writer.print(" {d}\n\n", .{val});
     }
 }
 

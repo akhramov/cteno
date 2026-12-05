@@ -3,10 +3,11 @@ const c = @import("c");
 
 const Allocator = std.mem.Allocator;
 
+const styled = @import("./misc/ansi_term_text.zig").styled;
 const ProcessMemory = @import("./process_memory.zig");
 const ProcMaps = @import("./procmaps.zig");
-const SymbolLookup = @import("./symbol_lookup.zig");
 const Python = @import("./python.zig");
+const SymbolLookup = @import("./symbol_lookup.zig");
 const TracesAggregator = @import("./traces_aggregator.zig");
 
 const Error = error{
@@ -50,6 +51,11 @@ fn run(init: std.process.Init, pid: i32, allocator: Allocator) !void {
     var writer = stderr.writer(init.io, buffer);
 
     try traces_aggregator.dumpAsCollapsed(&writer.interface);
+
+    const version = try python.getPrintableVersion();
+    defer allocator.free(version);
+
+    try writer.interface.print("Python v{f}\n", .{styled(version, &.{.bold})});
 
     try traces_aggregator.dumpColorfully(&writer.interface);
     try writer.flush();
