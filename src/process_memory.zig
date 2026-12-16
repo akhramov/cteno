@@ -40,7 +40,7 @@ pub fn digMemory(self: anytype, item: anytype, args: anytype) @TypeOf(digInner(s
 fn digInner(self: anytype, item_ty: type, item: item_ty, args: anytype, cur: anytype) if (cur == args.len)
     @TypeOf(item)
 else
-    @TypeOf(digInner(self, anyerror!fieldType(item_ty, args[cur]), readField(self, item_ty, item, args, cur), args, cur + 1)) {
+    @TypeOf(digInner(self, Reader.Error!fieldType(item_ty, args[cur]), readField(self, item_ty, item, args, cur), args, cur + 1)) {
     if (cur == args.len) {
         return item;
     }
