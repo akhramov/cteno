@@ -39,7 +39,7 @@ pub fn init(allocator: Allocator, process_memory: *ProcessMemory, symbol_lookup:
     }
 
     const interpreter_address = try dispatch(.{ .version = header.version, .address = address, .process_memory = process_memory }, struct {
-        fn f(interpreter: anytype, ctx: anytype) anyerror!usize {
+        fn f(interpreter: anytype, ctx: anytype) (Error || std.Io.Reader.Error)!usize {
             return getInterpreterAddress(interpreter, ctx.address, ctx.process_memory);
         }
     }.f);
@@ -64,7 +64,7 @@ pub fn getPrintableVersion(self: *Self) ![]u8 {
 
 pub fn run(self: *Self) !void {
     try dispatch(.{ .version = self.version, .self = self }, struct {
-        fn f(interpreter: anytype, ctx: anytype) anyerror!void {
+        fn f(interpreter: anytype, ctx: anytype) (Error || std.Io.Reader.Error || Allocator.Error || std.Io.Reader.DelimiterError)!void {
             return ctx.self.doRun(interpreter);
         }
     }.f);
